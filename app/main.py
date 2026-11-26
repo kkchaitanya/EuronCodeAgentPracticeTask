@@ -1,5 +1,4 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import datetime, timezone
@@ -11,6 +10,16 @@ app = FastAPI(title="Calculator API")
 
 # In-memory history: last 20 calculations
 history: deque = deque(maxlen=20)
+
+# Serve calculator UI
+static_dir = os.path.join(os.path.dirname(__file__), "..", "static", "index.html")
+
+
+@app.get("/")
+def get_index():
+    from fastapi.responses import HTMLResponse
+    with open(static_dir, "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
 
 
 # ---------- Pydantic models ----------
@@ -217,11 +226,3 @@ def calculate(body: Expression):
 @app.get("/history")
 def get_history():
     return list(history)
-
-
-# ---------- Serve static UI (Part 3) ----------
-
-static_dir = os.path.join(os.path.dirname(__file__), "..", "static")
-
-if os.path.isdir(static_dir):
-    app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")

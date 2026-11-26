@@ -202,7 +202,7 @@
             <button class="btn-op" onclick="addToken(' ^ ')">^</button>
             <button class="btn-op" onclick="addToken(' + ')">+</button>
 
-            <button class="btn-equal" style="grid-column: span 4" onclick="evaluate()">=</button>
+            <button class="btn-equal" style="grid-column: span 4" onclick="calcEvaluate()">=</button>
         </div>
     </div>
 
@@ -244,7 +244,7 @@
             updateDisplay();
         }
 
-        async function evaluate() {
+        async function calcEvaluate() {
             if (!expression.trim()) return;
 
             const resultEl = document.getElementById('result');

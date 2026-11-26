@@ -3,6 +3,7 @@
 
 # Learned in this project
 
+- Tests: `cd "D:/euronSuper30tasks/Euron Code agent task" && python -m pytest tests/ -q 2>&1` works here (passed 3x, last 2026-11-26). Use it to verify changes.
 - Tests: `cd "D:/euronSuper30tasks/Euron Code agent task" && python -m pytest tests/ -v 2>&1` works here (passed 1x, last 2026-11-26). Use it to verify changes.
 
 ## Security (from .euron/security/assessment.md)
