@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .calculator {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 24px;
+            width: 340px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .display {
+            background: #0f3460;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+        }
+
+        .expression {
+            font-size: 14px;
+            color: #8899aa;
+            min-height: 20px;
+            word-break: break-all;
+        }
+
+        .result {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e94560;
+            min-height: 36px;
+            word-break: break-all;
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: 13px;
+            min-height: 18px;
+            margin-top: 4px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            padding: 18px 0;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s, opacity 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-num {
+            background: #1a1a3e;
+            color: #fff;
+        }
+
+        .btn-op {
+            background: #e94560;
+            color: #fff;
+        }
+
+        .btn-action {
+            background: #0f3460;
+            color: #8899aa;
+        }
+
+        .btn-equal {
+            background: #533483;
+            color: #fff;
+        }
+
+        .btn-equal:hover {
+            background: #6b44a0;
+        }
+
+        .btn-clear {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        /* History panel */
+        .history {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 24px;
+            width: 300px;
+            max-height: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+        }
+
+        .history h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: #e94560;
+        }
+
+        .history-entry {
+            background: #0f3460;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .history-entry .expr {
+            color: #8899aa;
+            margin-bottom: 4px;
+        }
+
+        .history-entry .val {
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        .history-entry .err {
+            color: #ff6b6b;
+        }
+
+        .history-empty {
+            color: #556;
+            font-style: italic;
+        }
+
+        .refresh-btn {
+            background: #0f3460;
+            color: #8899aa;
+            padding: 8px 16px;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">&nbsp;</div>
+            <div class="error" id="error"></div>
+        </div>
+        <div class="buttons">
+            <button class="btn-clear" onclick="clearAll()">AC</button>
+            <button class="btn-action" onclick="backspace()">⌫</button>
+            <button class="btn-action" onclick="addToken('(')">(</button>
+            <button class="btn-action" onclick="addToken(')')">)</button>
+
+            <button class="btn-num" onclick="addToken('7')">7</button>
+            <button class="btn-num" onclick="addToken('8')">8</button>
+            <button class="btn-num" onclick="addToken('9')">9</button>
+            <button class="btn-op" onclick="addToken(' * ')">×</button>
+
+            <button class="btn-num" onclick="addToken('4')">4</button>
+            <button class="btn-num" onclick="addToken('5')">5</button>
+            <button class="btn-num" onclick="addToken('6')">6</button>
+            <button class="btn-op" onclick="addToken(' / ')">÷</button>
+
+            <button class="btn-num" onclick="addToken('1')">1</button>
+            <button class="btn-num" onclick="addToken('2')">2</button>
+            <button class="btn-num" onclick="addToken('3')">3</button>
+            <button class="btn-op" onclick="addToken(' - ')">−</button>
+
+            <button class="btn-num" onclick="addToken('0')">0</button>
+            <button class="btn-num" onclick="addToken('.')">.</button>
+            <button class="btn-op" onclick="addToken(' ^ ')">^</button>
+            <button class="btn-op" onclick="addToken(' + ')">+</button>
+
+            <button class="btn-equal" style="grid-column: span 4" onclick="evaluate()">=</button>
+        </div>
+    </div>
+
+    <div class="history">
+        <h2>History</h2>
+        <button class="refresh-btn" onclick="loadHistory()">Refresh</button>
+        <div id="history-list"><span class="history-empty">No calculations yet</span></div>
+    </div>
+
+    <script>
+        const API = window.location.origin;
+        let expression = '';
+
+        function updateDisplay() {
+            document.getElementById('expression').textContent = expression;
+        }
+
+        function addToken(tok) {
+            expression += tok;
+            updateDisplay();
+        }
+
+        function clearAll() {
+            expression = '';
+            document.getElementById('result').innerHTML = '&nbsp;';
+            document.getElementById('error').textContent = '';
+            updateDisplay();
+        }
+
+        function backspace() {
+            // Remove last token (handle multi-char tokens like " * ")
+            if (expression.endsWith(' * ') || expression.endsWith(' / ') ||
+                expression.endsWith(' + ') || expression.endsWith(' - ') ||
+                expression.endsWith(' ^ ')) {
+                expression = expression.slice(0, -3);
+            } else {
+                expression = expression.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        async function evaluate() {
+            if (!expression.trim()) return;
+
+            const resultEl = document.getElementById('result');
+            const errorEl = document.getElementById('error');
+            resultEl.innerHTML = '&nbsp;';
+            errorEl.textContent = '';
+
+            try {
+                const res = await fetch(`${API}/calculate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ expression: expression })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    resultEl.textContent = data.result;
+                } else {
+                    errorEl.textContent = data.detail || 'Error';
+                }
+            } catch (e) {
+                errorEl.textContent = 'Could not reach API';
+            }
+
+            loadHistory();
+        }
+
+        async function loadHistory() {
+            const list = document.getElementById('history-list');
+            try {
+                const res = await fetch(`${API}/history`);
+                const entries = await res.json();
+
+                if (entries.length === 0) {
+                    list.innerHTML = '<span class="history-empty">No calculations yet</span>';
+                    return;
+                }
+
+                list.innerHTML = entries.reverse().map(e => {
+                    const cls = e.error ? 'err' : 'val';
+                    const val = e.error ? e.error : e.result;
+                    return `<div class="history-entry">
+                        <div class="expr">${escapeHtml(e.expression)}</div>
+                        <div class="${cls}">${val}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                list.innerHTML = '<span class="history-empty">Could not load history</span>';
+            }
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Initial history load
+        loadHistory();
+    </script>
+</body>
+
+</html>

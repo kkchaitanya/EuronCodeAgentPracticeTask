@@ -1,0 +1,59 @@
+PART 1: CALCULATOR API WITH FASTAPI (built with Euron Code)
+
+Ask the agent to build a FastAPI app in app/main.py with
+
+•
+GET /health
+
+•
+POST /add, /subtract, /multiply, /divide and /power, each taking two numbers in a JSON body and returning the result
+
+•
+POST /calculate that takes an expression string like "2 + 3 * 4" and returns the result (no eval; ask the agent for a safe parser)
+
+•
+input validation with Pydantic (divide by zero returns 400 with a clear message, non-numbers are rejected)
+
+•
+a GET /history endpoint that returns the last 20 calculations kept in memory
+
+•
+tests with pytest for every endpoint, and requirements.txt
+
+Run it with uvicorn app.main:app --reload, open /docs and call every endpoint. Run pytest and show all tests passing.
+
+PART 2: DOCKER IMAGE (built with Euron Code)
+
+Ask the agent to write a Dockerfile (slim Python base image, non-root user, requirements installed before the code is copied so the layer caches) and a .dockerignore. Then:
+
+•
+docker build -t calculator-api .
+
+•
+docker run -p 8000:8000 calculator-api
+
+•
+call /docs and /add from the running container
+
+•
+note the image size (docker images) and ask the agent to make it smaller if it is over 200 MB
+
+Optional: a docker-compose.yml that starts the API, and push the image to Docker Hub.
+
+PART 3: CALCULATOR APP (built with Euron Code)
+
+Ask the agent to build a small calculator user interface that calls your API: a single HTML page with JavaScript served by FastAPI at GET /, or a Streamlit app, your choice. Buttons for digits and operators, a display, a history panel fed by /history, and friendly error messages when the API returns 400. Run it against the container from Part 2.
+
+PART 4: WORK WITH THE AGENT PROPERLY
+
+•
+Run euron init in your project so the agent keeps project memory, and keep a prompts.md with the prompts you used, in order, and one line on what each produced.
+
+•
+Give the agent a clear spec before it writes code. Compare one vague prompt against one precise prompt and write two or three lines in the README about the difference.
+
+•
+Review every file the agent writes. Fix at least one thing it got wrong or could do better, and say what it was in the README and in your video.
+
+•
+Check /usage before and after and note in the README roughly how much of your allowance the whole task took.
